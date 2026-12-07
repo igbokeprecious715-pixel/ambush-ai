@@ -1,33 +1,64 @@
 import cv2
-import numpy as np
 
-# Create a blank white image
-image = np.ones((500, 700, 3), dtype=np.uint8) * 255
+# Load original image
+image = cv2.imread("ambush_first_image.png")
 
-# Add a title
-cv2.putText(
-    image,
-    "AMBUSH-AI",
-    (220, 60),
-    cv2.FONT_HERSHEY_SIMPLEX,
-    1.5,
-    (0, 0, 0),
-    3
-)
+if image is None:
+    print("Error: Image not found!")
 
-# Draw a blue rectangle
-cv2.rectangle(image, (100, 120), (300, 320), (255, 0, 0), -1)
+else:
+    # Convert to grayscale
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
-# Draw a green circle
-cv2.circle(image, (500, 220), 90, (0, 255, 0), -1)
+    # Apply thresholding
+    _, segmented = cv2.threshold(
+        gray, 180, 255, cv2.THRESH_BINARY_INV
+    )
 
-# Add a description
-cv2.putText(
-    image,
-    "Our First Computer Vision Image",
-    (100, 420),
+    # Find object contours
+    contours, hierarchy = cv2.findContours(
+        segmented,
+        cv2.RETR_EXTERNAL,
+        cv2.CHAIN_APPROX_SIMPLE
+    )
 
-# Save the image
-cv2.imwrite("ambush_first_image.png", image)
+    # Create a copy for drawing
+    result = image.copy()
 
-print("Image created successfully!")
+    # Detect and measure objects
+    object_count = 0
+
+    for contour in contours:
+
+        area = cv2.contourArea(contour)
+
+        if area > 1000:
+
+            object_count += 1
+
+            # Draw contour
+            cv2.drawContours(
+                result, [contour], -1, (0, 0, 255), 2
+            )
+
+            # Get bounding rectangle
+            x, y, w, h = cv2.boundingRect(contour)
+
+            cv2.rectangle(
+                result, (x, y), (x + w, y + h),
+                (255, 0, 0), 2
+            )
+
+            print("Object area:", area, "pixels")
+
+    print("Objects detected:", object_count)
+
+    # Display result
+    cv2.imshow("Original Image", image)
+    cv2.imshow("Contour Detection", result)
+
+    # Save result
+    cv2.imwrite("ambush_contours.png", result)
+
+    cv2.waitKey(0)
+    cv2.destroyAllWindows()
