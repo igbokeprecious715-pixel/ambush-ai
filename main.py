@@ -4,14 +4,14 @@
 # =================================
 
 import cv2
-from preprocessing import preprocess_image
+from preprocessing.preprocessing import preprocess_image
 
 print("================================")
 print("       WELCOME TO AMBUSH-AI")
 print("================================")
 
 project = "AI-Assisted Burn and Wound Assessment"
-developer = "Mechatronics Engineering"
+developer = "mechatronics engineering "
 
 print("Project:", project)
 print("Department:", developer)
